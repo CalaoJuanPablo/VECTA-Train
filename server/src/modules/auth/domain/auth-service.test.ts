@@ -35,6 +35,10 @@ const createFakeRepository = () => {
       });
       return user;
     },
+
+    async findUserBySessionTokenHash(tokenHash) {
+      return records.find((record) => record.tokenHash === tokenHash)?.user ?? null;
+    },
   };
 
   return { repository, records };
@@ -84,5 +88,19 @@ describe('authService', () => {
     ).rejects.toBeInstanceOf(EmailInUseError);
 
     expect(records).toHaveLength(1);
+  });
+
+  it('getSessionUser resolves the user for a valid session token and returns null when missing or unknown', async () => {
+    const { repository } = createFakeRepository();
+    const authService = createAuthService({ repository, passwordHasher: fakePasswordHasher });
+
+    const { user, sessionToken } = await authService.signUp({
+      email: 'runner@example.com',
+      password: 'password123',
+    });
+
+    expect(await authService.getSessionUser(sessionToken)).toEqual(user);
+    expect(await authService.getSessionUser(undefined)).toBeNull();
+    expect(await authService.getSessionUser('unknown-token')).toBeNull();
   });
 });
