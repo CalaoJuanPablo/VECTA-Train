@@ -18,6 +18,7 @@ export type SignUpResult = {
 // Driving (inbound) port
 export type AuthService = {
   signUp(input: SignUpInput): Promise<SignUpResult>;
+  getSessionUser(sessionToken: string | undefined): Promise<User | null>;
 };
 
 export type CreatePasswordAccountInput = {
@@ -31,6 +32,7 @@ export type CreatePasswordAccountInput = {
 export type AuthRepository = {
   findUserByEmail(email: string): Promise<User | null>;
   createPasswordAccount(input: CreatePasswordAccountInput): Promise<User>;
+  findUserBySessionTokenHash(tokenHash: string): Promise<User | null>;
 };
 
 export type PasswordHasher = {

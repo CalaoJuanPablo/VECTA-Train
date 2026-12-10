@@ -29,4 +29,9 @@ export const createAuthService = (deps: {
 
     return { user, sessionToken };
   },
+
+  async getSessionUser(sessionToken) {
+    if (!sessionToken) return null;
+    return deps.repository.findUserBySessionTokenHash(hashToken(sessionToken));
+  },
 });
