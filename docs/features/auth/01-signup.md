@@ -16,7 +16,10 @@ As a visitor, I want to sign up with my email and a password, so that I get an a
 - Wire cookie support into the server: a cookie plugin, CORS with credentials, and a tRPC context that resolves the current user from the session cookie — the same guard the athlete-data endpoints will reuse (`protectedProcedure`).
 - Add one sign-up procedure in an auth module: validate input, reject duplicate emails with a clear mapped error, create the user plus a `'password'` identity with the Argon2id hash, set the session cookie.
 - Client: enable credentials on the tRPC link; add a sign-up page as a route in the React Router setup (the router is already in place, see `docs/features/client-router/00-backlog.md`); when a signed-out visitor opens the home path, redirect to sign-up via the router (the sign-in route and the switch of the gate's destination get added in story #2).
-- Tests: server-side happy path + duplicate email; client-side gate rendering and form error display.
+- Tests:
+  - **E2E (Playwright)**: cover all three acceptance criteria end-to-end against the real client, server, and Postgres (signed-out `/` redirect to sign-up, sign-up happy path landing on home, duplicate email error display).
+  - **Domain integration (Vitest)**: test the auth domain service (`signUp`, duplicate email rejection, session resolution) using in-memory fakes of its ports.
+  - **Unit (Vitest)**: only for small, pure helpers if any warrant isolated verification.
 
 ## Out of scope
 - Sign-in and persistent sessions for returning users (story #2), sign-out (story #3).

@@ -23,7 +23,7 @@ vecta-train/
 │   ├── server.ts           Fastify entrypoint (also Vercel's)
 │   └── router.ts           tRPC app router (currently getHello)
 ├── scripts/                build & lint helpers (check-ts-extensions.mjs)
-├── e2e/, playwright.config.ts  Playwright smoke tests; the config boots client + server
+├── e2e/, playwright.config.ts  Playwright E2E tests (primary story/flow verification); the config boots client + server
 ├── .dependency-cruiser.js  mechanical layer-boundary enforcement
 ├── docker-compose.yml      local Postgres 18 (host port 5433)
 └── tsconfig.base.json      shared strict TS config + `@vecta/*` type-only aliases
@@ -63,7 +63,7 @@ SPA and API are **separate origins in every environment**, so CORS is required (
 Enforced mechanically by `.dependency-cruiser.js` (all `severity: 'error'`) — that file is the source of truth. In one line each:
 
 - Dependencies point inward only: `transport → domain ← data`; no cycles.
-- `domain` imports nothing from `transport/`, `data/`, `db/`, `trpc/`, `plugins/`, and no framework (`fastify`, `@trpc/*`, `drizzle-orm`, `pg`, `zod`, …). Domain services are unit-tested with in-memory fakes of their ports — no database, no mocking library.
+- `domain` imports nothing from `transport/`, `data/`, `db/`, `trpc/`, `plugins/`, and no framework (`fastify`, `@trpc/*`, `drizzle-orm`, `pg`, `zod`, …). Domain services are integration-tested with in-memory fakes of their ports — no database, no mocking library.
 - `data` never imports `transport` or transport frameworks; it owns SQL and the pool.
 - `shared/` and domains never reach into module internals or infrastructure.
 - Cross-module collaboration goes through the other module's `domain` interfaces only — never its `data/` or `transport/`.
