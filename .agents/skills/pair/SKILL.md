@@ -27,8 +27,9 @@ One step = one test from the list:
 
 1. Write the test.
 2. Run it and **show that it fails** (red).
-3. Write the **minimum code** that makes it pass. Nothing the test doesn't require.
-4. Run the tests and show that they pass (green).
+3. Ask the user for test review and approval before writing code. Approved tests should be committed to the repo before code writing. Never change a test after approval, even if it fails.
+4. Write the **minimum code** that makes it pass. Nothing the test doesn't require.
+5. Run the tests and show that they pass (green).
 
 By default you do **1 step** and stop. If I say "do N", you do N full cycles (test → code → green, one after another), never "N tests and then the code".
 
