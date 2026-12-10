@@ -1,0 +1,64 @@
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { createAuthService } from './auth-service.ts';
+import type { AuthRepository, CreatePasswordAccountInput, PasswordHasher, User } from './ports.ts';
+
+type FakeRecord = {
+  user: User;
+  passwordHash: string;
+  tokenHash: string;
+  expiresAt: Date;
+};
+
+const createFakeRepository = () => {
+  const records: FakeRecord[] = [];
+
+  const repository: AuthRepository = {
+    async createPasswordAccount(input: CreatePasswordAccountInput) {
+      const now = new Date();
+      const user: User = {
+        id: randomUUID(),
+        email: input.email,
+        createdAt: now,
+        updatedAt: now,
+      };
+      records.push({
+        user,
+        passwordHash: input.passwordHash,
+        tokenHash: input.tokenHash,
+        expiresAt: input.expiresAt,
+      });
+      return user;
+    },
+  };
+
+  return { repository, records };
+};
+
+const fakePasswordHasher: PasswordHasher = {
+  async hash(password) {
+    return `hashed:${password}`;
+  },
+};
+
+describe('authService', () => {
+  it('signUp creates a user, password identity, and hashed session for a new normalized email', async () => {
+    const { repository, records } = createFakeRepository();
+    const authService = createAuthService({ repository, passwordHasher: fakePasswordHasher });
+    const before = Date.now();
+
+    const result = await authService.signUp({
+      email: '  New.Runner@Example.com ',
+      password: 'correct horse battery staple',
+    });
+
+    expect(result.user.email).toBe('new.runner@example.com');
+    expect(result.sessionToken).toEqual(expect.any(String));
+    expect(result.sessionToken.length).toBeGreaterThan(0);
+    expect(records).toHaveLength(1);
+    expect(records[0]?.passwordHash).toBe('hashed:correct horse battery staple');
+    expect(records[0]?.tokenHash).not.toBe(result.sessionToken);
+    expect(records[0]?.tokenHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(records[0]?.expiresAt.getTime()).toBeGreaterThan(before);
+  });
+});
