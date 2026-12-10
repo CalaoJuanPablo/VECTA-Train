@@ -10,8 +10,8 @@ VECTA Train ingests wearable running data from Strava API, computes Banister TRI
 
 - pnpm workspace (`pnpm@12.15.0`, Node >= 26) with two packages: `client/` and `server/`.
 - **Client** — Vite 8, React 19, TanStack Query 5, tRPC 11 via `@trpc/tanstack-react-query`. Styling is plain CSS (cascade layers + design tokens); no Tailwind, no CSS-in-JS. Client-side routing is React Router in data-router mode: one route table in `client/src/router.tsx`, mounted at the app root; the backlog lives in `docs/features/client-router/00-backlog.md`.
-- **Server** — Fastify 5 with `@fastify/cors`, tRPC 11 via the Fastify adapter. Drizzle ORM + `pg` are installed but there is no schema or DB code yet; `drizzle.config.ts` expects `server/src/db/schema.ts`.
-- **Database** — PostgreSQL 18 locally via `docker-compose.yml`, published on host port `5433`.
+- **Server** — Fastify 5 with `@fastify/cors` (`credentials: true`) and `@fastify/cookie`, tRPC 11 via the Fastify adapter, Zod 4, `argon2`, and Drizzle ORM + `pg` (`server/src/db/schema.ts`, migrations in `server/drizzle/`).
+- **Database** — PostgreSQL 18 locally via `docker-compose.yml`: dev `postgres` on host port `5433` (`vecta`) and isolated E2E `postgres-test` on host port `5434` (`vecta_test`).
 - **Tooling** — TypeScript 7 (strict, `noEmit`), Biome 2 for lint/format, dependency-cruiser 18 for boundaries, Vitest 5 (+ React Testing Library on the client, Playwright for E2E). `tsx` runs the server in dev; Vercel bundles it in production.
 
 ## Layout & architecture
@@ -30,9 +30,12 @@ pnpm dev                 # vite on :5173, fastify on :3001
 pnpm build               # client build + server typecheck (server emits nothing)
 pnpm typecheck
 pnpm lint                # biome + depcruise
-pnpm test                # vitest per workspace; the server workspace runs with --passWithNoTests until it has test files
-pnpm test:e2e            # playwright; boots client + server via webServer (no .env needed)
+pnpm test                # vitest per workspace
+pnpm test:e2e            # playwright on :5174/:3002 against postgres-test (:5434)
 pnpm format              # biome format --write .
+pnpm db:migrate          # apply migrations to dev DB (:5433)
+pnpm db:test:migrate     # apply migrations to E2E test DB (:5434)
+pnpm db:generate         # generate SQL migration from server/src/db/schema.ts
 
 # Per-package
 pnpm --filter client preview
@@ -40,7 +43,7 @@ pnpm --filter client build
 pnpm --filter server dev
 pnpm --filter server build
 pnpm --filter server typecheck
-pnpm --filter server db:generate            # needs server/src/db/schema.ts
+pnpm --filter server db:generate
 pnpm --filter server db:migrate
 ```
 
@@ -53,7 +56,7 @@ Two Vercel projects are built from this repo; each sets its **Root Directory** t
 - **Client project** (`client/vercel.json`) — Vite preset, `pnpm build`, output `dist`, SPA fallback rewrite `/(.*) → /index.html`.
 - **Server project** (`server/vercel.json`) — Fastify preset, `pnpm build`, no rewrites. `src/server.ts` is a Vercel Fastify entrypoint and becomes a single function.
 - **Environment** — the client reads `VITE_TRPC_URL` (absolute URL ending in `/trpc`; inlined at build time, so it must be set for every Vercel environment). The server reads `DATABASE_URL` and `CORS_ORIGINS` (comma-separated origins); `PORT` and `HOST` are for local runs only. Preview deployments get unique hostnames; keep `CORS_ORIGINS` in sync, or use Vercel Related Projects to resolve the peer deployment. (Why cross-origin CORS is needed at all: see ARCHITECTURE.md → Runtime shape; the `.ts`-extension rule: see ARCHITECTURE.md → Boundaries.)
-- If session cookies are reintroduced, they will be cross-site: use `SameSite=None; Secure`, enable `credentials` in `@fastify/cors`, and send `credentials: 'include'` on the tRPC link.
+- Session cookies are active and cross-site in production: `SameSite=None; Secure` (`SameSite=Lax` locally over HTTP), `credentials: true` in `@fastify/cors`, and `credentials: 'include'` on the client tRPC link.
 
 ## Release & PR workflow
 

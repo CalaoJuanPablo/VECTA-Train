@@ -4,9 +4,9 @@
 As a visitor, I want to sign up with my email and a password, so that I get an account and land straight on the home page.
 
 ## Acceptance criteria
-- [ ] WHEN a visitor submits the sign-up form with an email and a password THE System SHALL create the account, sign the visitor in, and display the home page.
-- [ ] IF the submitted email is already registered THEN THE System SHALL reject the sign-up and display an error stating that the email is already in use.
-- [ ] WHEN a signed-out visitor opens the home page THE System SHALL redirect the visitor to the sign-up page.
+- [x] WHEN a visitor submits the sign-up form with an email and a password THE System SHALL create the account, sign the visitor in, and display the home page.
+- [x] IF the submitted email is already registered THEN THE System SHALL reject the sign-up and display an error stating that the email is already in use.
+- [x] WHEN a signed-out visitor opens the home page THE System SHALL redirect the visitor to the sign-up page.
 
 ## Plan
 - Define the initial relational schema and migration for users, password credentials, and database-backed sessions (migrations stay out of boot and build).
