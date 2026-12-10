@@ -61,6 +61,7 @@ SPA and API are **separate origins in every environment**, so CORS is required (
 ## Boundaries
 
 Enforced mechanically by `.dependency-cruiser.js` (all `severity: 'error'`) — that file is the source of truth. In one line each:
+
 - Dependencies point inward only: `transport → domain ← data`; no cycles.
 - `domain` imports nothing from `transport/`, `data/`, `db/`, `trpc/`, `plugins/`, and no framework (`fastify`, `@trpc/*`, `drizzle-orm`, `pg`, `zod`, …). Domain services are unit-tested with in-memory fakes of their ports — no database, no mocking library.
 - `data` never imports `transport` or transport frameworks; it owns SQL and the pool.
@@ -72,6 +73,7 @@ Enforced mechanically by `.dependency-cruiser.js` (all `severity: 'error'`) — 
 ## Invariants
 
 True and non-obvious; newcomers cannot derive these from the code quickly:
+
 - **TRIMP tolerates missing HR.** Absent `avgHR` stores `trimpValue: null` and the sync pipeline continues — it never throws.
 - **TRIMP formulas are versioned.** `banister-v1.ts` is never edited in place; a change adds `banister-v2.ts` and a new `formulaVersion` so historical records stay reproducible.
 - **Sync is idempotent.** Ingestion dedupes on `(athleteId, provider, externalId)`.

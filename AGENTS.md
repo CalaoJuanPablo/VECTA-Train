@@ -8,7 +8,7 @@ VECTA Train ingests wearable running data from Strava API, computes Banister TRI
 
 ## Stack
 
-- pnpm workspace (`pnpm@12.15.0`, Node >= 24) with two packages: `client/` and `server/`.
+- pnpm workspace (`pnpm@12.15.0`, Node >= 26) with two packages: `client/` and `server/`.
 - **Client** — Vite 8, React 19, TanStack Query 5, tRPC 11 via `@trpc/tanstack-react-query`. Styling is plain CSS (cascade layers + design tokens); no Tailwind, no CSS-in-JS. Client-side routing is React Router in data-router mode: one route table in `client/src/router.tsx`, mounted at the app root; the backlog lives in `docs/features/client-router/00-backlog.md`.
 - **Server** — Fastify 5 with `@fastify/cors`, tRPC 11 via the Fastify adapter. Drizzle ORM + `pg` are installed but there is no schema or DB code yet; `drizzle.config.ts` expects `server/src/db/schema.ts`.
 - **Database** — PostgreSQL 18 locally via `docker-compose.yml`, published on host port `5433`.
@@ -49,6 +49,7 @@ Each package loads its own `.env`; copy the co-located `.env.example` first. `.e
 ## Deployment
 
 Two Vercel projects are built from this repo; each sets its **Root Directory** to the package directory, so `vercel.json` lives in `client/` and `server/`, not at the repo root.
+
 - **Client project** (`client/vercel.json`) — Vite preset, `pnpm build`, output `dist`, SPA fallback rewrite `/(.*) → /index.html`.
 - **Server project** (`server/vercel.json`) — Fastify preset, `pnpm build`, no rewrites. `src/server.ts` is a Vercel Fastify entrypoint and becomes a single function.
 - **Environment** — the client reads `VITE_TRPC_URL` (absolute URL ending in `/trpc`; inlined at build time, so it must be set for every Vercel environment). The server reads `DATABASE_URL` and `CORS_ORIGINS` (comma-separated origins); `PORT` and `HOST` are for local runs only. Preview deployments get unique hostnames; keep `CORS_ORIGINS` in sync, or use Vercel Related Projects to resolve the peer deployment. (Why cross-origin CORS is needed at all: see ARCHITECTURE.md → Runtime shape; the `.ts`-extension rule: see ARCHITECTURE.md → Boundaries.)
