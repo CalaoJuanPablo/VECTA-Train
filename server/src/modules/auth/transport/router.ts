@@ -1,5 +1,7 @@
+import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { publicProcedure, router } from '../../../trpc/index.ts';
+import { EmailInUseError } from '../domain/errors.ts';
 import type { AuthService, User } from '../domain/ports.ts';
 
 const signUpInputSchema = z.object({
@@ -17,8 +19,15 @@ export const createAuthRouter = (authService: AuthService) =>
     me: publicProcedure.query(({ ctx }) => (ctx.user ? toUserDto(ctx.user) : null)),
 
     signUp: publicProcedure.input(signUpInputSchema).mutation(async ({ input, ctx }) => {
-      const { user, sessionToken } = await authService.signUp(input);
-      ctx.setSessionCookie(sessionToken);
-      return { user: toUserDto(user) };
+      try {
+        const { user, sessionToken } = await authService.signUp(input);
+        ctx.setSessionCookie(sessionToken);
+        return { user: toUserDto(user) };
+      } catch (err) {
+        if (err instanceof EmailInUseError) {
+          throw new TRPCError({ code: 'CONFLICT', message: err.message });
+        }
+        throw err;
+      }
     }),
   });

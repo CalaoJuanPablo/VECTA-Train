@@ -86,6 +86,15 @@
     outline: none;
   }
 
+  .error {
+    padding: var(--vt-space-3);
+    border-radius: var(--vt-radius-md);
+    border: var(--vt-border-width) solid color-mix(in srgb, var(--vt-color-danger) 40%, transparent);
+    background: color-mix(in srgb, var(--vt-color-danger) 12%, transparent);
+    color: var(--vt-color-danger);
+    font-size: var(--vt-font-size-sm);
+  }
+
   .submit {
     display: inline-flex;
     align-items: center;

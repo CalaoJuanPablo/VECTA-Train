@@ -73,6 +73,12 @@ export const SignUpPage = () => {
             />
           </div>
 
+          {signUp.error && (
+            <p className={s.error} role="alert">
+              {signUp.error.message}
+            </p>
+          )}
+
           <button className={s.submit} type="submit" disabled={signUp.isPending}>
             {signUp.isPending ? 'Creating account…' : 'Create account'}
           </button>
