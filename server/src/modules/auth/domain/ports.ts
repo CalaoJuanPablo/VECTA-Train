@@ -29,6 +29,7 @@ export type CreatePasswordAccountInput = {
 
 // Driven (outbound) ports
 export type AuthRepository = {
+  findUserByEmail(email: string): Promise<User | null>;
   createPasswordAccount(input: CreatePasswordAccountInput): Promise<User>;
 };
 

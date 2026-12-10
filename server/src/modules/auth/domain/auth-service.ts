@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { EmailInUseError } from './errors.ts';
 import type { AuthRepository, AuthService, PasswordHasher } from './ports.ts';
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -13,6 +14,9 @@ export const createAuthService = (deps: {
 }): AuthService => ({
   async signUp(input) {
     const email = normalizeEmail(input.email);
+    const existing = await deps.repository.findUserByEmail(email);
+    if (existing) throw new EmailInUseError();
+
     const passwordHash = await deps.passwordHasher.hash(input.password);
     const sessionToken = randomBytes(32).toString('base64url');
 
