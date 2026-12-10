@@ -16,12 +16,14 @@
     "lint:imports": "node scripts/check-ts-extensions.mjs",
     "format": "biome format --write .",
     "db:migrate": "pnpm --filter server db:migrate",
+    "db:test:migrate": "DATABASE_URL=postgresql://vecta:vecta@localhost:5434/vecta_test pnpm --filter server db:migrate",
     "db:generate": "pnpm --filter server db:generate"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "^1.65.2",
     "@swc/core": "^1.16.30",
+    "@types/node": "26.6.11",
     "dependency-cruiser": "18.9.1",
     "typescript": "7.0.2"
   }

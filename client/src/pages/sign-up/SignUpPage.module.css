@@ -1,0 +1,49 @@
+@import "../../ui/layers.css";
+
+@layer core {
+  .root {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: var(--vt-space-6);
+  }
+
+  .card {
+    width: 100%;
+    max-width: calc(var(--vt-sidebar-width) * 1.75);
+    background: var(--vt-color-surface);
+    border: var(--vt-border-width) solid var(--vt-color-border-subtle);
+    border-radius: var(--vt-radius-lg);
+    padding: var(--vt-space-6);
+    display: grid;
+    gap: var(--vt-space-5);
+  }
+
+  .header {
+    display: grid;
+    gap: var(--vt-space-2);
+  }
+
+  .wordmark {
+    font-size: var(--vt-font-size-eyebrow);
+    font-weight: var(--vt-font-weight-semibold);
+    letter-spacing: var(--vt-tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--vt-color-text-primary);
+  }
+
+  .wordmarkAccent {
+    color: var(--vt-color-accent);
+  }
+
+  .title {
+    font-size: var(--vt-font-size-h1);
+    letter-spacing: var(--vt-tracking-tight);
+    color: var(--vt-color-text-primary);
+  }
+
+  .subtitle {
+    font-size: var(--vt-font-size-body);
+    color: var(--vt-color-text-secondary);
+  }
+}

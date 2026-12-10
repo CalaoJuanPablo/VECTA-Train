@@ -12,6 +12,7 @@
       "!**/dist",
       "!**/coverage",
       "!**/*.sql",
+      "!**/drizzle",
       "!**/pnpm-lock.yaml",
       "!**/playwright-report",
       "!**/test-results",

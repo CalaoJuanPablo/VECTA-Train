@@ -1,9 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const E2E_CLIENT_PORT = 5174;
+const E2E_SERVER_PORT = 3002;
+const E2E_CLIENT_URL = `http://localhost:${E2E_CLIENT_PORT}`;
+const E2E_SERVER_URL = `http://localhost:${E2E_SERVER_PORT}`;
+
 /**
- * E2E tests for the full stack: Vite client (:5173) + Fastify server (:3001).
- * Both boot without `.env` files (localhost fallbacks), so no environment
- * setup is required beyond `pnpm install` and `pnpm exec playwright install`.
+ * E2E tests for the full stack on dedicated ports (:5174 client, :3002 server)
+ * backed by the dedicated `postgres-test` container (:5434 / `vecta_test`),
+ * so E2E runs never collide with `pnpm dev` or touch the dev database.
  *
  * @see https://playwright.dev/docs/test-configuration
  */
@@ -15,7 +20,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'html',
 
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: E2E_CLIENT_URL,
     trace: 'on-first-retry',
   },
 
@@ -29,14 +34,23 @@ export default defineConfig({
   webServer: [
     {
       command: 'pnpm --filter server dev',
-      url: 'http://localhost:3001/trpc/getHello',
-      reuseExistingServer: !process.env.CI,
+      url: `${E2E_SERVER_URL}/trpc/health`,
+      env: {
+        PORT: String(E2E_SERVER_PORT),
+        CORS_ORIGINS: E2E_CLIENT_URL,
+        DATABASE_URL:
+          process.env.TEST_DATABASE_URL ?? 'postgresql://vecta:vecta@localhost:5434/vecta_test',
+      },
+      reuseExistingServer: false,
       timeout: 60_000,
     },
     {
-      command: 'pnpm --filter client dev',
-      url: 'http://localhost:5173',
-      reuseExistingServer: !process.env.CI,
+      command: `pnpm --filter client dev --port ${E2E_CLIENT_PORT} --strictPort --bypass-lock`,
+      url: E2E_CLIENT_URL,
+      env: {
+        VITE_TRPC_URL: `${E2E_SERVER_URL}/trpc`,
+      },
+      reuseExistingServer: false,
       timeout: 60_000,
     },
   ],
