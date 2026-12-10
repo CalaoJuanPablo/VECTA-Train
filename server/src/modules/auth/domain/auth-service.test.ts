@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createAuthService } from './auth-service.ts';
+import { EmailInUseError } from './errors.ts';
 import type { AuthRepository, CreatePasswordAccountInput, PasswordHasher, User } from './ports.ts';
 
 type FakeRecord = {
@@ -14,6 +15,10 @@ const createFakeRepository = () => {
   const records: FakeRecord[] = [];
 
   const repository: AuthRepository = {
+    async findUserByEmail(email) {
+      return records.find((record) => record.user.email === email)?.user ?? null;
+    },
+
     async createPasswordAccount(input: CreatePasswordAccountInput) {
       const now = new Date();
       const user: User = {
@@ -60,5 +65,24 @@ describe('authService', () => {
     expect(records[0]?.tokenHash).not.toBe(result.sessionToken);
     expect(records[0]?.tokenHash).toMatch(/^[a-f0-9]{64}$/);
     expect(records[0]?.expiresAt.getTime()).toBeGreaterThan(before);
+  });
+
+  it('signUp rejects an already-registered email with EmailInUseError', async () => {
+    const { repository, records } = createFakeRepository();
+    const authService = createAuthService({ repository, passwordHasher: fakePasswordHasher });
+
+    await authService.signUp({
+      email: 'runner@example.com',
+      password: 'first-password',
+    });
+
+    await expect(
+      authService.signUp({
+        email: '  RUNNER@Example.com ',
+        password: 'second-password',
+      }),
+    ).rejects.toBeInstanceOf(EmailInUseError);
+
+    expect(records).toHaveLength(1);
   });
 });
