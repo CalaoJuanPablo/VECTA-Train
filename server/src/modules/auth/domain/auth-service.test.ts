@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createAuthService } from './auth-service.ts';
-import { EmailInUseError } from './errors.ts';
+import { EmailInUseError, SignUpDisabledError } from './errors.ts';
 import type { AuthRepository, CreatePasswordAccountInput, PasswordHasher, User } from './ports.ts';
 
 type FakeRecord = {
@@ -88,6 +88,24 @@ describe('authService', () => {
     ).rejects.toBeInstanceOf(EmailInUseError);
 
     expect(records).toHaveLength(1);
+  });
+
+  it('signUp rejects with SignUpDisabledError without creating an account when sign-ups are closed', async () => {
+    const { repository, records } = createFakeRepository();
+    const authService = createAuthService({
+      repository,
+      passwordHasher: fakePasswordHasher,
+      signUpEnabled: false,
+    });
+
+    await expect(
+      authService.signUp({
+        email: 'runner@example.com',
+        password: 'password123',
+      }),
+    ).rejects.toBeInstanceOf(SignUpDisabledError);
+
+    expect(records).toHaveLength(0);
   });
 
   it('getSessionUser resolves the user for a valid session token and returns null when missing or unknown', async () => {
