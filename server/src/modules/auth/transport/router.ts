@@ -1,7 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { publicProcedure, router } from '../../../trpc/index.ts';
-import { EmailInUseError } from '../domain/errors.ts';
+import { EmailInUseError, SignUpDisabledError } from '../domain/errors.ts';
 import type { AuthService, User } from '../domain/ports.ts';
 
 const signUpInputSchema = z.object({
@@ -24,6 +24,9 @@ export const createAuthRouter = (authService: AuthService) =>
         ctx.setSessionCookie(sessionToken);
         return { user: toUserDto(user) };
       } catch (err) {
+        if (err instanceof SignUpDisabledError) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: err.message });
+        }
         if (err instanceof EmailInUseError) {
           throw new TRPCError({ code: 'CONFLICT', message: err.message });
         }

@@ -27,11 +27,13 @@ const DEFAULT_HOST = '0.0.0.0';
 const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim());
+const SIGNUP_ENABLED = process.env.SIGNUP_ENABLED !== 'false';
 
 const { db } = createDb();
 const authService = createAuthService({
   repository: createAuthRepository(db),
   passwordHasher: createArgon2PasswordHasher(),
+  signUpEnabled: SIGNUP_ENABLED,
 });
 const appRouter = createAppRouter({ authService });
 
