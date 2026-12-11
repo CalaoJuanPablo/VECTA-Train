@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { EmailInUseError } from './errors.ts';
+import { EmailInUseError, SignUpDisabledError } from './errors.ts';
 import type { AuthRepository, AuthService, PasswordHasher } from './ports.ts';
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -11,8 +11,11 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 export const createAuthService = (deps: {
   repository: AuthRepository;
   passwordHasher: PasswordHasher;
+  signUpEnabled?: boolean;
 }): AuthService => ({
   async signUp(input) {
+    if (deps.signUpEnabled === false) throw new SignUpDisabledError();
+
     const email = normalizeEmail(input.email);
     const existing = await deps.repository.findUserByEmail(email);
     if (existing) throw new EmailInUseError();

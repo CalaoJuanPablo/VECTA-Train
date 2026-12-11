@@ -4,3 +4,10 @@ export class EmailInUseError extends Error {
     this.name = 'EmailInUseError';
   }
 }
+
+export class SignUpDisabledError extends Error {
+  constructor() {
+    super('Sign-ups are currently closed.');
+    this.name = 'SignUpDisabledError';
+  }
+}
