@@ -4,6 +4,8 @@ const E2E_CLIENT_PORT = 5174;
 const E2E_SERVER_PORT = 3002;
 const E2E_CLIENT_URL = `http://localhost:${E2E_CLIENT_PORT}`;
 const E2E_SERVER_URL = `http://localhost:${E2E_SERVER_PORT}`;
+const SIGNUP_ENABLED = process.env.SIGNUP_ENABLED ?? 'true';
+const IS_SIGNUP_CLOSED = SIGNUP_ENABLED === 'false';
 
 /**
  * E2E tests for the full stack on dedicated ports (:5174 client, :3002 server)
@@ -27,6 +29,9 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      ...(IS_SIGNUP_CLOSED
+        ? { testMatch: /signup-closed\.spec\.ts/ }
+        : { testIgnore: /signup-closed\.spec\.ts/ }),
       use: { ...devices['Desktop Chrome'] },
     },
   ],
@@ -40,6 +45,7 @@ export default defineConfig({
         CORS_ORIGINS: E2E_CLIENT_URL,
         DATABASE_URL:
           process.env.TEST_DATABASE_URL ?? 'postgresql://vecta:vecta@localhost:5434/vecta_test',
+        SIGNUP_ENABLED,
       },
       reuseExistingServer: false,
       timeout: 60_000,
