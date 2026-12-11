@@ -4,8 +4,8 @@
 As the app owner, I want to close public sign-ups and show visitors an error when they try to register, so that nobody can create an account before launch.
 
 ## Acceptance criteria
-- [ ] WHILE public sign-ups are closed WHEN a visitor submits the sign-up form THE System SHALL reject the request without creating an account and display an error stating that sign-ups are currently closed.
-- [ ] WHILE public sign-ups are open WHEN a visitor submits the sign-up form with a new email and valid password THE System SHALL create the account, sign the visitor in, and display the home page.
+- [x] WHILE public sign-ups are closed WHEN a visitor submits the sign-up form THE System SHALL reject the request without creating an account and display an error stating that sign-ups are currently closed.
+- [x] WHILE public sign-ups are open WHEN a visitor submits the sign-up form with a new email and valid password THE System SHALL create the account, sign the visitor in, and display the home page.
 
 ## Plan
 - Add a sign-up availability check and domain error in the auth domain service so closed sign-ups fail before checking existing accounts, hashing passwords, or writing to the database.
