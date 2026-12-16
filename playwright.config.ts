@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
 const E2E_CLIENT_PORT = 5174;
@@ -6,6 +7,14 @@ const E2E_CLIENT_URL = `http://localhost:${E2E_CLIENT_PORT}`;
 const E2E_SERVER_URL = `http://localhost:${E2E_SERVER_PORT}`;
 const SIGNUP_ENABLED = process.env.SIGNUP_ENABLED ?? 'true';
 const IS_SIGNUP_CLOSED = SIGNUP_ENABLED === 'false';
+const E2E_ALLOWED_EMAIL =
+  process.env.E2E_ALLOWED_EMAIL ??
+  process.env.SIGNUP_ALLOWED_EMAILS ??
+  `allowed-${randomUUID()}@example.com`;
+
+if (IS_SIGNUP_CLOSED) {
+  process.env.E2E_ALLOWED_EMAIL = E2E_ALLOWED_EMAIL;
+}
 
 /**
  * E2E tests for the full stack on dedicated ports (:5174 client, :3002 server)
@@ -46,6 +55,7 @@ export default defineConfig({
         DATABASE_URL:
           process.env.TEST_DATABASE_URL ?? 'postgresql://vecta:vecta@localhost:5434/vecta_test',
         SIGNUP_ENABLED,
+        SIGNUP_ALLOWED_EMAILS: IS_SIGNUP_CLOSED ? E2E_ALLOWED_EMAIL : '',
       },
       reuseExistingServer: false,
       timeout: 60_000,
