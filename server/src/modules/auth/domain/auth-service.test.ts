@@ -108,6 +108,33 @@ describe('authService', () => {
     expect(records).toHaveLength(0);
   });
 
+  it('signUp allows an allowlisted email (case- and whitespace-insensitive) and rejects non-allowlisted emails when sign-ups are closed', async () => {
+    const { repository, records } = createFakeRepository();
+    const authService = createAuthService({
+      repository,
+      passwordHasher: fakePasswordHasher,
+      signUpEnabled: false,
+      signUpAllowedEmails: ['  Founder@Example.com '],
+    });
+
+    await expect(
+      authService.signUp({
+        email: 'stranger@example.com',
+        password: 'password123',
+      }),
+    ).rejects.toBeInstanceOf(SignUpDisabledError);
+
+    expect(records).toHaveLength(0);
+
+    const result = await authService.signUp({
+      email: ' FOUNDER@example.com  ',
+      password: 'password123',
+    });
+
+    expect(result.user.email).toBe('founder@example.com');
+    expect(records).toHaveLength(1);
+  });
+
   it('getSessionUser resolves the user for a valid session token and returns null when missing or unknown', async () => {
     const { repository } = createFakeRepository();
     const authService = createAuthService({ repository, passwordHasher: fakePasswordHasher });
