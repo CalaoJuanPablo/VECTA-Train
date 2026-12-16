@@ -12,29 +12,38 @@ export const createAuthService = (deps: {
   repository: AuthRepository;
   passwordHasher: PasswordHasher;
   signUpEnabled?: boolean;
-}): AuthService => ({
-  async signUp(input) {
-    if (deps.signUpEnabled === false) throw new SignUpDisabledError();
+  signUpAllowedEmails?: readonly string[];
+}): AuthService => {
+  const allowedEmails = new Set(
+    (deps.signUpAllowedEmails ?? []).map(normalizeEmail).filter(Boolean),
+  );
 
-    const email = normalizeEmail(input.email);
-    const existing = await deps.repository.findUserByEmail(email);
-    if (existing) throw new EmailInUseError();
+  return {
+    async signUp(input) {
+      const email = normalizeEmail(input.email);
+      if (deps.signUpEnabled === false && !allowedEmails.has(email)) {
+        throw new SignUpDisabledError();
+      }
 
-    const passwordHash = await deps.passwordHasher.hash(input.password);
-    const sessionToken = randomBytes(32).toString('base64url');
+      const existing = await deps.repository.findUserByEmail(email);
+      if (existing) throw new EmailInUseError();
 
-    const user = await deps.repository.createPasswordAccount({
-      email,
-      passwordHash,
-      tokenHash: hashToken(sessionToken),
-      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
-    });
+      const passwordHash = await deps.passwordHasher.hash(input.password);
+      const sessionToken = randomBytes(32).toString('base64url');
 
-    return { user, sessionToken };
-  },
+      const user = await deps.repository.createPasswordAccount({
+        email,
+        passwordHash,
+        tokenHash: hashToken(sessionToken),
+        expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+      });
 
-  async getSessionUser(sessionToken) {
-    if (!sessionToken) return null;
-    return deps.repository.findUserBySessionTokenHash(hashToken(sessionToken));
-  },
-});
+      return { user, sessionToken };
+    },
+
+    async getSessionUser(sessionToken) {
+      if (!sessionToken) return null;
+      return deps.repository.findUserBySessionTokenHash(hashToken(sessionToken));
+    },
+  };
+};
