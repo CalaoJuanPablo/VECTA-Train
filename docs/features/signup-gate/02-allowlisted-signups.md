@@ -4,8 +4,8 @@
 As the app owner, I want to allow specific email addresses to sign up while public sign-ups are closed, so that I and chosen testers can still create accounts in production.
 
 ## Acceptance criteria
-- [ ] WHILE public sign-ups are closed WHEN a visitor submits the sign-up form with an allowlisted email (regardless of letter casing or surrounding whitespace) and a valid password THE System SHALL create the account, sign the visitor in, and display the home page.
-- [ ] WHILE public sign-ups are closed WHEN a visitor submits the sign-up form with an email that is not on the allowlist THE System SHALL reject the request without creating an account and display an error stating that sign-ups are currently closed.
+- [x] WHILE public sign-ups are closed WHEN a visitor submits the sign-up form with an allowlisted email (regardless of letter casing or surrounding whitespace) and a valid password THE System SHALL create the account, sign the visitor in, and display the home page.
+- [x] WHILE public sign-ups are closed WHEN a visitor submits the sign-up form with an email that is not on the allowlist THE System SHALL reject the request without creating an account and display an error stating that sign-ups are currently closed.
 
 ## Plan
 - Extend the auth domain service's sign-up gate to accept an optional list of allowed emails (normalized for case and whitespace) so allowlisted emails pass even when public sign-ups are closed.
