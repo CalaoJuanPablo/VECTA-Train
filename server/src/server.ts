@@ -28,12 +28,17 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim());
 const SIGNUP_ENABLED = process.env.SIGNUP_ENABLED !== 'false';
+const SIGNUP_ALLOWED_EMAILS = (process.env.SIGNUP_ALLOWED_EMAILS ?? '')
+  .split(',')
+  .map((email) => email.trim())
+  .filter(Boolean);
 
 const { db } = createDb();
 const authService = createAuthService({
   repository: createAuthRepository(db),
   passwordHasher: createArgon2PasswordHasher(),
   signUpEnabled: SIGNUP_ENABLED,
+  signUpAllowedEmails: SIGNUP_ALLOWED_EMAILS,
 });
 const appRouter = createAppRouter({ authService });
 
